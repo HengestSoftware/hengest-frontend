@@ -8,7 +8,7 @@ import ProductionChart from '@/components/ProductionChart.vue'
 import reportesApi from '@/api/reportes'
 import lotesApi from '@/api/lotes'
 import galponesApi from '@/api/galpones'
-import { formatNumber, formatPercent, formatDate } from '@/utils/formatters'
+import { formatNumber, formatPercent, formatDate, getTodayBogota } from '@/utils/formatters'
 import { useToast } from '@/composables/useToast'
 import { useAuthStore } from '@/stores/auth'
 
@@ -59,7 +59,7 @@ async function handleExportCsv() {
     const url = window.URL.createObjectURL(new Blob([blob], { type: 'text/csv;charset=utf-8;' }))
     const link = document.createElement('a')
     link.href = url
-    link.setAttribute('download', `reporte_produccion_hengest_${new Date().toISOString().split('T')[0]}.csv`)
+    link.setAttribute('download', `reporte_produccion_hengest_${getTodayBogota()}.csv`)
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
@@ -76,14 +76,27 @@ function handlePrint() {
   window.print()
 }
 
-// Convertir filas para la gráfica de 7d o periodo
+// Agrupar filas por fecha para evitar puntos duplicados cuando hay varios lotes
 const chartSeries = computed(() => {
   if (!reportData.value?.filas) return []
-  return reportData.value.filas.map((f) => ({
-    fecha: f.fecha,
-    postura_pct: f.postura_pct,
-    total_huevos: f.total_huevos,
-  }))
+  const byDate = new Map()
+  for (const f of reportData.value.filas) {
+    const prev = byDate.get(f.fecha) || { fecha: f.fecha, huevos: 0, posturas: [] }
+    prev.huevos += Number(f.total_huevos || 0)
+    if (typeof f.postura_pct === 'number') {
+      prev.posturas.push(f.postura_pct)
+    }
+    byDate.set(f.fecha, prev)
+  }
+  return Array.from(byDate.values())
+    .sort((a, b) => a.fecha.localeCompare(b.fecha))
+    .map((entry) => ({
+      fecha: entry.fecha,
+      postura_pct: entry.posturas.length
+        ? Number((entry.posturas.reduce((acc, v) => acc + v, 0) / entry.posturas.length).toFixed(1))
+        : 0,
+      total_huevos: entry.huevos,
+    }))
 })
 
 onMounted(async () => {

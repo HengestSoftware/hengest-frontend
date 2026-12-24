@@ -38,8 +38,9 @@ async function handleLogin(event) {
       password: password.value,
     })
 
-    // Redirigir a la ruta solicitada o al dashboard
-    const redirectTarget = route.query.redirect || '/dashboard'
+    // Redirigir a la ruta solicitada (solo rutas internas) o al dashboard
+    const rawRedirect = typeof route.query.redirect === 'string' ? route.query.redirect : ''
+    const redirectTarget = rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : '/dashboard'
     router.push(redirectTarget)
   } catch (err) {
     // El store ya asigna error.value

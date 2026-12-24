@@ -1,7 +1,7 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
 import authApi from '@/api/auth'
-import apiClient, { isServerWakingUp } from '@/api/client'
+import apiClient, { isServerWakingUp, isSubscriptionInactive } from '@/api/client'
 
 export const useAuthStore = defineStore('auth', () => {
   const user = ref(null)
@@ -48,13 +48,16 @@ export const useAuthStore = defineStore('auth', () => {
 
       // Configurar header por defecto en cliente
       apiClient.defaults.headers.common.Authorization = `Bearer ${data.access}`
+      isSubscriptionInactive.value = false
       return data.user
     } catch (err) {
-      const backendMessage =
-        err.response?.data?.detail ||
-        err.response?.data?.non_field_errors?.[0] ||
-        err.response?.data?.message ||
+      const data = err.response?.data
+      const rawDetail =
+        data?.detail ||
+        data?.non_field_errors?.[0] ||
+        data?.message ||
         'Error de autenticación. Verifique su correo y contraseña.'
+      const backendMessage = Array.isArray(rawDetail) ? rawDetail[0] : rawDetail
       error.value = backendMessage
       throw new Error(backendMessage)
     } finally {
@@ -103,6 +106,7 @@ export const useAuthStore = defineStore('auth', () => {
     } catch {}
 
     delete apiClient.defaults.headers.common.Authorization
+    isSubscriptionInactive.value = false
   }
 
   return {

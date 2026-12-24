@@ -128,8 +128,7 @@ async function handleCheckout() {
         }
       })
     } else {
-      toast.info('Modo de prueba de checkout Wompi (Redirección simulada a resultado)')
-      window.location.href = `/suscripcion/resultado?id=${checkoutParams.reference || 'simulado'}&status=APPROVED`
+      toast.error('No se pudo cargar la pasarela de pagos Wompi. Verifique su conexión e intente nuevamente.')
     }
   } catch (err) {
     toast.error(err.response?.data?.detail || 'Error al iniciar checkout de Wompi')
@@ -318,8 +317,8 @@ onMounted(() => {
             <tbody class="divide-y divide-glass-border/40 font-mono">
               <tr v-for="p in pagos" :key="p.id">
                 <td class="p-3 font-bold">{{ p.referencia }}</td>
-                <td class="p-3 font-sans">{{ formatDate(p.fecha) }}</td>
-                <td class="p-3 font-bold text-primary">{{ formatCurrency(p.monto) }}</td>
+                <td class="p-3 font-sans">{{ formatDate(p.creado_en) }}</td>
+                <td class="p-3 font-bold text-primary">{{ formatCurrency(p.monto_cop) }}</td>
                 <td class="p-3">
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" :class="p.estado === 'APROBADO' ? 'bg-emerald-500/20 text-emerald-800' : 'bg-amber-500/20 text-amber-800'">
                     {{ p.estado }}

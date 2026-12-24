@@ -7,7 +7,7 @@ import LoadingSkeleton from '@/components/LoadingSkeleton.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import lotesApi from '@/api/lotes'
 import galponesApi from '@/api/galpones'
-import { formatDate, formatNumber } from '@/utils/formatters'
+import { formatDate, formatNumber, getTodayBogota } from '@/utils/formatters'
 import { useAuthStore } from '@/stores/auth'
 import { useToast } from '@/composables/useToast'
 
@@ -28,7 +28,7 @@ const createForm = reactive({
   galpon: null,
   nombre: '',
   linea_genetica: 'Hy-Line Brown',
-  fecha_ingreso: new Date().toISOString().split('T')[0],
+  fecha_ingreso: getTodayBogota(),
   edad_inicial_semanas: 18,
   aves_iniciales: 2000,
   peso_promedio_huevo_g: null,

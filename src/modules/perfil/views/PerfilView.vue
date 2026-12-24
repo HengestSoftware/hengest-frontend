@@ -26,8 +26,8 @@ async function handleChangePassword() {
     toast.error('La nueva contraseña y su confirmación no coinciden')
     return
   }
-  if (passwordForm.password_nueva.length < 6) {
-    toast.error('La nueva contraseña debe tener al menos 6 caracteres')
+  if (passwordForm.password_nueva.length < 8) {
+    toast.error('La nueva contraseña debe tener al menos 8 caracteres')
     return
   }
 
@@ -42,7 +42,13 @@ async function handleChangePassword() {
     passwordForm.password_nueva = ''
     passwordForm.password_confirmar = ''
   } catch (err) {
-    toast.error(err.response?.data?.detail || 'Error al cambiar la contraseña. Verifique su clave actual.')
+    const data = err.response?.data
+    toast.error(
+      data?.password_actual?.[0] ||
+      data?.password_nueva?.[0] ||
+      data?.detail ||
+      'Error al cambiar la contraseña. Verifique su clave actual.'
+    )
   } finally {
     isChangingPassword.value = false
   }
@@ -128,7 +134,7 @@ async function handleChangePassword() {
               type="password"
               required
               autocomplete="new-password"
-              placeholder="Mínimo 6 caracteres"
+              placeholder="Mínimo 8 caracteres"
               class="w-full h-11 px-3 rounded-xl glass-pill bg-canvas text-primary text-sm border border-emerald-500/30 focus:border-emerald-500 focus:outline-none"
             >
           </div>

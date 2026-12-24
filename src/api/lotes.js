@@ -1,4 +1,5 @@
 import apiClient from './client'
+import { getTodayBogota } from '@/utils/formatters'
 
 export const lotesApi = {
   async getLotes(params = {}) {
@@ -24,7 +25,7 @@ export const lotesApi = {
   async cerrarLote(id, fechaCierre = null) {
     const payload = {
       estado: 'CERRADO',
-      fecha_cierre: fechaCierre || new Date().toISOString().split('T')[0],
+      fecha_cierre: fechaCierre || getTodayBogota(),
     }
     const res = await apiClient.patch(`/lotes/${id}/`, payload)
     return res.data

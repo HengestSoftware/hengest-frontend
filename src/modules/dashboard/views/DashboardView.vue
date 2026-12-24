@@ -8,7 +8,7 @@ import SeverityBadge from '@/components/SeverityBadge.vue'
 import ProductionChart from '@/components/ProductionChart.vue'
 import dashboardApi from '@/api/dashboard'
 import vacunacionesApi from '@/api/vacunaciones'
-import { formatNumber, formatPercent, formatDate } from '@/utils/formatters'
+import { formatNumber, formatPercent, formatDate, getTodayBogota } from '@/utils/formatters'
 import { useToast } from '@/composables/useToast'
 import { useAuthStore } from '@/stores/auth'
 
@@ -35,13 +35,13 @@ async function loadDashboard() {
 async function handleMarcarVacuna(vacunaId) {
   try {
     await vacunacionesApi.marcarAplicada(vacunaId, {
-      fecha_aplicada: new Date().toISOString().split('T')[0],
+      fecha_aplicada: getTodayBogota(),
       notas: 'Marcada desde el dashboard',
     })
     toast.success('Vacunación marcada como aplicada exitosamente')
     loadDashboard()
   } catch (err) {
-    toast.error('No fue posible actualizar la vacuna')
+    toast.error(err.response?.data?.detail || 'No fue posible actualizar la vacuna')
   }
 }
 

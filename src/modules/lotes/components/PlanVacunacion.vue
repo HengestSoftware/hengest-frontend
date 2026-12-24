@@ -2,7 +2,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import vacunacionesApi from '@/api/vacunaciones'
 import AppButton from '@/components/AppButton.vue'
-import { formatDate } from '@/utils/formatters'
+import { formatDate, getTodayBogota } from '@/utils/formatters'
 import { useToast } from '@/composables/useToast'
 import { useAuthStore } from '@/stores/auth'
 
@@ -23,7 +23,7 @@ const showApplyModal = ref(false)
 const selectedVacuna = ref(null)
 
 const applyForm = reactive({
-  fecha_aplicada: new Date().toISOString().split('T')[0],
+  fecha_aplicada: getTodayBogota(),
   notas: '',
 })
 
@@ -47,7 +47,7 @@ async function loadVacunaciones() {
 
 function openApplyModal(vacuna) {
   selectedVacuna.value = vacuna
-  applyForm.fecha_aplicada = new Date().toISOString().split('T')[0]
+  applyForm.fecha_aplicada = getTodayBogota()
   applyForm.notas = ''
   showApplyModal.value = true
 }

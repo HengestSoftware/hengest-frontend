@@ -5,11 +5,12 @@ export default [
     component: () => import('./views/LoginView.vue'),
     meta: {
       title: 'Iniciar sesión | HENGEST',
+      guestOnly: true,
     },
   },
   {
-    path: '/registro',
-    name: 'registro',
+    path: '/crear-cuenta',
+    name: 'crear-cuenta',
     component: () => import('./views/RegisterView.vue'),
     meta: {
       title: 'Registrar Granja | HENGEST',

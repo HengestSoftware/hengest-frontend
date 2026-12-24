@@ -59,6 +59,10 @@ async function handleSaveUser() {
     toast.error('Complete todos los campos obligatorios')
     return
   }
+  if (form.password.length < 8) {
+    toast.error('La contraseña debe tener mínimo 8 caracteres')
+    return
+  }
 
   try {
     await usuariosApi.createUsuario({
@@ -71,7 +75,8 @@ async function handleSaveUser() {
     showModal.value = false
     loadUsuarios()
   } catch (err) {
-    toast.error(err.response?.data?.email?.[0] || 'Error al crear usuario')
+    const data = err.response?.data
+    toast.error(data?.email?.[0] || data?.password?.[0] || data?.detail || 'Error al crear usuario')
   }
 }
 
@@ -98,8 +103,8 @@ async function handleToggleActivo(user) {
 }
 
 async function handleResetPassword() {
-  if (!passwordForm.password_nueva || passwordForm.password_nueva.length < 6) {
-    toast.error('La contraseña debe tener mínimo 6 caracteres')
+  if (!passwordForm.password_nueva || passwordForm.password_nueva.length < 8) {
+    toast.error('La contraseña debe tener mínimo 8 caracteres')
     return
   }
 
@@ -110,7 +115,8 @@ async function handleResetPassword() {
     toast.success('Contraseña restablecida')
     showPasswordModal.value = false
   } catch (err) {
-    toast.error('Error al restablecer contraseña')
+    const data = err.response?.data
+    toast.error(data?.password?.[0] || data?.detail || 'Error al restablecer contraseña')
   }
 }
 
@@ -239,7 +245,7 @@ onMounted(() => {
             <input
               v-model="form.password"
               type="password"
-              placeholder="Mínimo 6 caracteres"
+              placeholder="Mínimo 8 caracteres"
               class="w-full h-11 px-3 rounded-xl bg-canvas border border-emerald-500/30 text-primary"
             >
           </div>

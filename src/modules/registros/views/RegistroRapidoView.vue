@@ -56,6 +56,20 @@ const selectedLoteObj = computed(() => {
   return lotes.value.find((l) => l.id === form.lote) || null
 })
 
+function resetFormValues() {
+  form.aaa = 0
+  form.aa = 0
+  form.a = 0
+  form.b = 0
+  form.c = 0
+  form.alimento_kg = 0
+  form.mortalidad = 0
+  form.causa_mortalidad = ''
+  form.descarte = 0
+  form.motivo_descarte = ''
+  form.observaciones = ''
+}
+
 // Verificar si ya existe registro para ese lote y fecha
 async function checkExistingRecord() {
   if (!form.lote || !form.fecha) return
@@ -83,6 +97,7 @@ async function checkExistingRecord() {
       toast.info('Se cargó el registro existente de esta fecha para edición')
     } else {
       existingRecordId.value = null
+      resetFormValues()
     }
   } catch (err) {
     // Si estamos offline o falla la red, no bloqueamos el formulario
@@ -168,9 +183,16 @@ onMounted(async () => {
     lotes.value = Array.isArray(lotesRes) ? lotesRes : lotesRes.results || []
     galpones.value = Array.isArray(galponesRes) ? galponesRes : galponesRes.results || []
 
-    // F-20: Soporte QR de Galpón /registro?galpon=<id> o ?lote=<id>
+    // F-20: Soporte QR de Galpón /registro?galpon=<id> o edición ?lote=<id>&fecha=<YYYY-MM-DD>
     const qrGalponId = route.query.galpon ? parseInt(route.query.galpon, 10) : null
     const qrLoteId = route.query.lote ? parseInt(route.query.lote, 10) : null
+    const qrFecha = typeof route.query.fecha === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(route.query.fecha)
+      ? route.query.fecha
+      : null
+
+    if (qrFecha) {
+      form.fecha = qrFecha
+    }
 
     if (qrLoteId) {
       form.lote = qrLoteId

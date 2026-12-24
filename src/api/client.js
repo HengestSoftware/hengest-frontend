@@ -59,12 +59,15 @@ apiClient.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config
 
-    // Detección de arranque en frío o error de conexión
+    // Detección de arranque en frío o error de conexión (solo si el navegador tiene señal)
+    const isNavigatorOnline = typeof navigator === 'undefined' || navigator.onLine !== false
     if (
-      !error.response ||
-      error.code === 'ECONNABORTED' ||
-      error.message?.includes('Network Error') ||
-      (error.response?.status >= 500 && error.response?.status <= 504)
+      isNavigatorOnline &&
+      (
+        error.code === 'ECONNABORTED' ||
+        error.message?.includes('Network Error') ||
+        (error.response?.status >= 502 && error.response?.status <= 504)
+      )
     ) {
       isServerWakingUp.value = true
     } else {
@@ -117,6 +120,7 @@ apiClient.interceptors.response.use(
         return apiClient(originalRequest)
       } catch (refreshErr) {
         processQueue(refreshErr, null)
+        isSubscriptionInactive.value = false
         try {
           localStorage.removeItem('hengest_access_token')
           localStorage.removeItem('hengest_refresh_token')

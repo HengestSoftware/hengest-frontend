@@ -8,7 +8,7 @@ import EmptyState from '@/components/EmptyState.vue'
 import registrosApi from '@/api/registros'
 import lotesApi from '@/api/lotes'
 import galponesApi from '@/api/galpones'
-import { formatDate, formatNumber, formatPercent } from '@/utils/formatters'
+import { formatDate, formatNumber, formatPercent, getTodayBogota } from '@/utils/formatters'
 import { useAuthStore } from '@/stores/auth'
 import { useToast } from '@/composables/useToast'
 
@@ -28,17 +28,19 @@ const filters = reactive({
   fecha_hasta: '',
 })
 
-// Calcula si un registro es editable por el usuario actual
+// Calcula si un registro es editable por el usuario actual (usando fecha en America/Bogota)
 function canEditRecord(registro) {
   if (authStore.isAdmin) return true
   if (!registro?.fecha) return false
 
   const diasPermitidos = authStore.granja?.dias_edicion_operario || 3
-  const fechaReg = new Date(registro.fecha)
-  const hoy = new Date()
-  const diffDays = Math.floor((hoy - fechaReg) / (1000 * 60 * 60 * 24))
+  const [ry, rm, rd] = registro.fecha.split('-').map(Number)
+  const [hy, hm, hd] = getTodayBogota().split('-').map(Number)
+  const fechaRegUtc = Date.UTC(ry, rm - 1, rd)
+  const hoyUtc = Date.UTC(hy, hm - 1, hd)
+  const diffDays = Math.floor((hoyUtc - fechaRegUtc) / (1000 * 60 * 60 * 24))
 
-  return diffDays <= diasPermitidos
+  return diffDays >= 0 && diffDays <= diasPermitidos
 }
 
 async function loadData() {
